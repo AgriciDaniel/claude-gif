@@ -1,9 +1,10 @@
 ---
 name: claude-gif-generate
 description: >
-  AI video-to-GIF generation using Veo 3.1. Generates short AI video clips and converts
-  to optimized GIFs with palette optimization and perfect loops. Best for cinematic loops,
-  product demos, abstract art, realistic motion. Use when user says "AI gif",
+  AI video-to-GIF generation using Google Veo 3.1 or optional Atlas Cloud. Generates
+  short AI video clips and converts to optimized GIFs with palette optimization and
+  perfect loops. Best for cinematic loops, product demos, abstract art, realistic motion.
+  Use when user says "AI gif",
   "cinematic gif", "generate realistic gif", "product demo gif", "Veo gif",
   "abstract art gif", or "movie quality gif".
 allowed-tools:
@@ -11,15 +12,16 @@ allowed-tools:
   - Read
 ---
 
-# claude-gif-generate -- AI Video-to-GIF (Veo 3.1)
+# claude-gif-generate -- AI Video-to-GIF
 
-Generates photorealistic or stylized AI video clips using Google Veo, then converts
-them to optimized GIFs with palette optimization, perfect loops, and platform sizing.
+Generates photorealistic or stylized AI video clips using Google Veo by default, or
+Atlas Cloud as an optional provider, then converts them to optimized GIFs with palette
+optimization, perfect loops, and platform sizing.
 
 ## Pipeline Overview
 
 ```
-Prompt Engineering --> Veo Generate (MP4) --> gif_convert.sh (GIF) --> gif_loop.py (Loop) --> gif_optimize.py (Shrink)
+Prompt Engineering --> Video Provider (MP4) --> gif_convert.sh (GIF) --> gif_loop.py (Loop) --> gif_optimize.py (Shrink)
 ```
 
 ## Step-by-Step Procedure
@@ -36,7 +38,8 @@ Loop-friendly prompts and static-background strategies reduce file size dramatic
 
 ### 2. Cost Confirmation
 
-Veo generation costs real money. ALWAYS confirm with the user before proceeding.
+Video generation costs real money. ALWAYS confirm the selected provider and current
+price with the user before proceeding.
 
 | Model | Duration | Approximate Cost |
 |-------|----------|-----------------|
@@ -50,6 +53,9 @@ make better GIFs (smaller files, easier to loop). Fast model quality is excellen
 resolution (480px).
 
 Tell the user: "This will use Veo 3.0 Fast (4s) costing approximately $0.60. Proceed?"
+
+For Atlas Cloud, check the current model quote before submitting. Do not reuse the
+Google price table or assume an Atlas price. Confirm the current quote with the user.
 
 ### 3. Analyze GIF Concept
 
@@ -82,6 +88,8 @@ Read `references/prompt-engineering.md` for detailed patterns. Key principles:
 
 ### 5. Generate Video
 
+#### 5a. Google Veo (Default)
+
 ```bash
 ~/.video-skill/bin/python3 ~/.claude/skills/veo/scripts/generate.py \
   --prompt "A single candle flame flickering gently against a solid black background, close-up macro shot, the flame dances in a continuous loop, warm orange and yellow tones, 4K quality" \
@@ -97,6 +105,25 @@ Parameters:
 - `--duration`: 4 (minimum and ideal for GIF)
 - `--aspect-ratio`: Match GIF intent (16:9 for landscape, 1:1 for social)
 - `--resolution`: 720p is sufficient; GIF will be downscaled to 480px anyway
+
+#### 5b. Atlas Cloud (Optional)
+
+Requires `ATLASCLOUD_API_KEY` and uses the current
+`google/veo3.1-fast/text-to-video` model route:
+
+```bash
+python3 ~/.claude/skills/claude-gif/scripts/atlas_generate_video.py \
+  --prompt "A single candle flame flickering gently against a solid black background, close-up macro shot, the flame dances in a continuous loop, warm orange and yellow tones" \
+  --duration 4 \
+  --aspect-ratio 16:9 \
+  --resolution 720p \
+  --output /tmp/claude-gif/veo_output.mp4
+```
+
+The Atlas client submits exactly one generation request and polls the returned request
+ID with bounded read-only GET requests. If submission status is uncertain, do not
+automatically submit again. Check the existing request before deciding what to do.
+This Atlas model accepts `16:9` and `9:16`; use Google Veo for `1:1` generation.
 
 ### 6. Convert to GIF
 
@@ -197,6 +224,8 @@ Examples: steam rising from a cup (cup static), hair blowing in wind (person sti
 |-------|-------|-----|
 | Veo rate limit | Too many requests | Wait 60 seconds, retry |
 | Veo safety filter | Prompt flagged | Rephrase prompt, remove potentially sensitive terms |
+| Atlas API key missing | `ATLASCLOUD_API_KEY` is not set | Configure the key before generation |
+| Atlas polling exhausted | The request did not reach a terminal state in time | Check the existing request ID; do not resubmit automatically |
 | Video too dark | Prompt lacks lighting cues | Add "well-lit", "bright", specific lighting description |
 | Loop seam visible | Motion doesn't naturally cycle | Apply crossfade via gif_loop.py |
 | GIF too large | Complex scene, many colors | Use discord/slack preset, or optimize aggressively |

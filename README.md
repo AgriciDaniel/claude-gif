@@ -1,6 +1,6 @@
 # Claude GIF - Ultimate GIF Creator Skill for Claude Code
 
-GIF creation skill for Claude Code with 6 generation pipelines: AI video-to-GIF (Veo 3.1), programmatic animations (Remotion), AI image sequences (Gemini/FLUX.2), animated SVG-to-transparent-GIF (Playwright), video conversion (FFmpeg), and GIF editing/optimization. Professional palette optimization, perfect loop creation, platform-specific sizing, and dithering control.
+GIF creation skill for Claude Code with 6 generation pipelines: AI video-to-GIF (Google Veo 3.1 by default or optional Atlas Cloud), programmatic animations (Remotion), AI image sequences (Gemini/FLUX.2), animated SVG-to-transparent-GIF (Playwright), video conversion (FFmpeg), and GIF editing/optimization. Professional palette optimization, perfect loop creation, platform-specific sizing, and dithering control.
 
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blue)](https://claude.ai/claude-code)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -75,7 +75,7 @@ After install, run `/gif setup` in Claude Code to check and install dependencies
 |---------|-------------|
 | `/gif` | Interactive mode - detects intent, routes to sub-skill |
 | `/gif create <idea>` | Programmatic GIF via Remotion (text, spinners, charts) |
-| `/gif generate <idea>` | AI video via Veo 3.1, converted to optimized GIF |
+| `/gif generate <idea>` | AI video via Google Veo or optional Atlas Cloud, converted to optimized GIF |
 | `/gif convert <path>` | Video, images, or animated SVG to GIF |
 | `/gif optimize <path>` | Reduce file size with multi-strategy optimization |
 | `/gif edit <path>` | Speed, reverse, crop, text overlay, ping-pong, trim |
@@ -89,9 +89,9 @@ Claude writes React components with `useCurrentFrame()`, `spring()`, and `interp
 
 Best for: text animations, loading spinners, data visualizations, meme templates, motion graphics.
 
-### 2. Veo 3.1 (AI Video to GIF)
+### 2. AI Video to GIF
 
-Generates short AI video clips via Google Veo 3.1, converts to optimized GIF with optional perfect loop blending. Cost: ~$0.60-$4.00 per clip.
+Generates short AI video clips via Google Veo 3.1 by default or Atlas Cloud as an optional provider, then converts them to optimized GIFs with optional perfect loop blending. Confirm the selected provider's current price before generation.
 
 Best for: cinematic loops, product demos, abstract art, realistic motion.
 
@@ -147,6 +147,7 @@ claude-gif/                        Parent orchestrator
     gif_optimize.py                Multi-strategy size reduction
     gif_loop.py                    Perfect loop crossfade blending
     gif_frames.py                  Frame extraction, assembly, SVG render
+    atlas_generate_video.py        Optional Atlas Cloud video generation
     setup.sh                       Dependency installer
     preflight.sh                   Safety checks
     check_deps.sh                  Dependency status (JSON)
@@ -215,6 +216,7 @@ python3 scripts/gif_frames.py --svg animation.svg --output icon.gif \
 - Playwright + Chromium (SVG to GIF pipeline)
 - gifsicle (lossy optimization - 30-50% extra size reduction)
 - Veo API key / `GEMINI_API_KEY` (AI video generation)
+- Atlas Cloud API key / `ATLASCLOUD_API_KEY` (optional AI video provider)
 - ImageMagick (fallback operations)
 
 Run `/gif setup` to check all dependencies and install missing ones.

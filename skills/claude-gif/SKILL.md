@@ -1,10 +1,11 @@
 ---
 name: claude-gif
 description: >
-  Ultimate GIF creator: AI video-to-GIF (Veo 3.1), programmatic animations (Remotion),
-  AI image sequence assembly (Gemini/FLUX.2), animated SVG-to-transparent-GIF (Playwright),
-  video conversion, and GIF editing/optimization. Palette optimization, perfect loops,
-  platform-specific sizing, dithering control. Use when user says "gif", "create gif",
+  Ultimate GIF creator: AI video-to-GIF (Google Veo 3.1 or optional Atlas Cloud),
+  programmatic animations (Remotion), AI image sequence assembly (Gemini/FLUX.2),
+  animated SVG-to-transparent-GIF (Playwright), video conversion, and GIF
+  editing/optimization. Palette optimization, perfect loops, platform-specific sizing,
+  dithering control. Use when user says "gif", "create gif",
   "make gif", "animated gif", "convert to gif", "optimize gif", "gif from video",
   "meme gif", "reaction gif", "loading spinner gif", "logo animation gif",
   "transparent gif", "svg to gif", or "/gif".
@@ -31,7 +32,7 @@ Every path from concept to final optimized GIF runs through this skill.
 | Command | Description | Sub-Skill |
 |---------|-------------|-----------|
 | `/gif create <idea>` | Programmatic animation via Remotion (text, spinners, memes, motion graphics) | claude-gif-create |
-| `/gif generate <prompt>` | AI video generation via Veo 3.1, then convert to GIF | claude-gif-generate |
+| `/gif generate <prompt>` | AI video generation via Google Veo or optional Atlas Cloud, then convert to GIF | claude-gif-generate |
 | `/gif convert <path>` | Convert video, image sequence, or animated SVG to GIF | claude-gif-convert |
 | `/gif optimize <path>` | Reduce GIF file size for a target platform | claude-gif-optimize |
 | `/gif edit <path>` | Modify an existing GIF (speed, reverse, crop, text, trim) | claude-gif-edit |
@@ -92,10 +93,11 @@ When no explicit sub-command is given, analyze the description:
 
 1. **No-overwrite**: Always pass `-n` to FFmpeg (skip if output exists). Only pass `-y` when user explicitly says overwrite.
 2. **Source protection**: NEVER write output to the same path as input. Preflight catches this.
-3. **Cost confirmation**: Veo generation costs money. Always confirm with user before calling generate.py.
+3. **Cost confirmation**: Video generation costs money. Confirm the provider and current price before submitting.
 4. **Temp isolation**: All intermediate files go in `/tmp/claude-gif/`. Clean up on completion.
 5. **Output directory**: Final GIFs go to `~/Documents/gif_output/` unless user specifies a different path.
 6. **Preflight check**: Run `bash ~/.claude/skills/claude-gif/scripts/preflight.sh <input> <output>` before any file write.
+7. **No generation retries**: Never automatically repeat a generation POST. Poll an accepted request with bounded read-only GET requests.
 
 ## Multi-Step Pipelines
 
@@ -157,6 +159,7 @@ Load on demand -- only read the reference relevant to the current task:
 | `gif_optimize.py` | `scripts/gif_optimize.py` | Multi-strategy GIF size optimizer (Python) |
 | `gif_loop.py` | `scripts/gif_loop.py` | Perfect loop creator: crossfade, ping-pong, freeze blend (Python) |
 | `gif_frames.py` | `scripts/gif_frames.py` | Assemble PNG/JPEG frames into optimized GIF (Python) |
+| `atlas_generate_video.py` | `scripts/atlas_generate_video.py` | Optional Atlas Cloud video generation with one submit and bounded polling |
 
 All scripts are in `~/.claude/skills/claude-gif/scripts/`.
 Python scripts use `~/.video-skill/bin/python3` (venv with Pillow, numpy).
@@ -166,7 +169,7 @@ Python scripts use `~/.video-skill/bin/python3` (venv with Pillow, numpy).
 | Sub-Skill | When to Use |
 |-----------|-------------|
 | `claude-gif-create` | Programmatic animations: text, spinners, counters, memes, logos, progress bars, motion graphics. Uses Remotion (React + Node.js). |
-| `claude-gif-generate` | AI-generated motion: cinematic loops, product demos, abstract art, realistic subjects. Uses Veo 3.1 (costs money). |
+| `claude-gif-generate` | AI-generated motion: cinematic loops, product demos, abstract art, realistic subjects. Uses Google Veo by default or Atlas Cloud optionally (costs money). |
 | `claude-gif-convert` | File conversion: video to GIF, image sequence to GIF, AI image sequence to GIF, animated SVG to transparent GIF. |
 | `claude-gif-optimize` | Size reduction: platform auto-fit, lossy compression, color/dimension/frame reduction, dither tuning. |
 | `claude-gif-edit` | Modify existing GIFs: speed change, reverse, ping-pong, crop, resize, text overlay, frame extraction, loop control, trim. |
